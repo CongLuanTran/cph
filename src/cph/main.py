@@ -1,4 +1,5 @@
 import subprocess
+import sys
 from itertools import zip_longest
 from pathlib import Path
 from shutil import which
@@ -98,7 +99,8 @@ def run(
                 solution.name,
                 "-o",
                 solution.stem,
-            ]
+            ],
+            check=True,
         )
         end = perf_counter()
         print(f"Compilation Time: {(end - start):.4f} seconds")
@@ -119,10 +121,10 @@ def run(
     if not inp:
         inp = Path(typer.prompt("Input file", solution.with_suffix(".INP")))
     if not inp.exists():
-        print(f"There is no input file for problem {solution.stem}")
+        print(f"Input file for problem {solution.stem} does not exist")
         return
     if not out:
-        out = Path(typer.prompt("Output file", solution.with_suffix((".OUT"))))
+        out = Path(typer.prompt("Output file", solution.with_suffix(".OUT")))
 
     # Execute the solution
     print(
@@ -134,12 +136,15 @@ def run(
     ):
         try:
             start = perf_counter()
-            subprocess.run(exec, stdin=f_inp, stdout=f_out)
+            subprocess.run(exec, stdin=f_inp, stdout=f_out, check=True)
             end = perf_counter()
             print(f"Execution Time: {(end - start):.4f} seconds")
         except subprocess.CalledProcessError as e:
-            print("Error occured while executing the solution")
-            print(e)
+            print(
+                "Error: Unknown error occured while executing the solution",
+                file=sys.stderr,
+            )
+            print(e, file=sys.stderr)
             return
 
     with (
